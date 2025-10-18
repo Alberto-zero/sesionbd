@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+    <header class="bg-dark text-white text-center py-4 mb-4">
+        <h1>Bienvenido a la Página de Inicio</h1>
+    </header>
+    <div class="container" id="botones">
+        <p class="lead">Esta es la página principal de la aplicación.</p>
+        <a href="inicio.html" class="btn btn-primary">Iniciar Sesión</a>
+        <a href="registrarse.html" class="btn btn-secondary">Registrarse</a>
+        <h1 id="titulo"></h1>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+     <script>
+        // Verificar si hay usuario en sesión
+        fetch('/api/usuario')
+          .then(res => {
+            if (!res.ok) {
+              // No hay sesión → no hace nada
+              return null;
+            }
+            return res.json();
+          })
+          .then(data => {
+            if (data) {
+              // Cambia el título
+              document.getElementById('titulo').textContent = `Bienvenido, ${data.username}`;
+              
+              // Reemplaza los botones por un mensaje o un botón de logout
+              document.getElementById('botones').innerHTML = `
+                <p class="text-success">Has iniciado sesión como <strong>${data.nombre}</strong></p>
+                <button class="btn btn-danger" id="logoutBtn">Cerrar sesión</button>
+              `;
+              
+              // Manejo del botón logout
+              document.getElementById('logoutBtn').addEventListener('click', () => {
+                fetch('/logout', { method: 'POST' })
+                  .then(() => window.location.reload());
+              });
+            }
+          })
+          .catch(err => console.error('Error al obtener usuario:', err));
+    </script>
+
+</body>
+</html>
